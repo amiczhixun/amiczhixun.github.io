@@ -11,10 +11,10 @@
   body{background:var(--bg);color:var(--fg);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;}
   a{color:inherit;text-decoration:none;}
   /* 左上角徽标 */
-  .brand{position:fixed;top:16px;left:16px;z-index:99;background:#fff;border-radius:12px;padding:7px 11px;box-shadow:0 6px 20px rgba(0,0,0,.4);animation:slideInLeft .7s .1s both cubic-bezier(.22,.61,.36,1);}
+  .brand{position:fixed;top:16px;left:16px;z-index:99;background:#fff;border-radius:12px;padding:7px 11px;box-shadow:0 6px 20px rgba(0,0,0,.4);animation:slideInLeft .7s .1s backwards cubic-bezier(.22,.61,.36,1);}
   .brand img{height:32px;display:block;}
   /* 导航 */
-  nav{position:fixed;top:16px;right:16px;z-index:99;display:flex;gap:18px;font-size:14px;color:var(--muted);background:rgba(13,13,13,.7);backdrop-filter:blur(8px);padding:9px 18px;border-radius:999px;border:1px solid var(--line);animation:slideDown .6s .25s both ease-out;flex-wrap:wrap;}
+  nav{position:fixed;top:16px;right:16px;z-index:99;display:flex;align-items:center;justify-content:flex-end;gap:1.2857em;font-size:14px;max-width:calc(100vw - 118px);color:var(--muted);background:rgba(13,13,13,.7);backdrop-filter:blur(8px);padding:.6429em 1.2857em;border-radius:999px;border:1px solid var(--line);animation:slideDown .6s .25s backwards ease-out;flex-wrap:wrap;}
   nav a{transition:.3s;white-space:nowrap;}
   nav a:hover{color:var(--fg);}
   /* 首屏 */
@@ -497,5 +497,162 @@
 </script>
 <!-- ===== 液态玻璃按钮 结束 ===== -->
 
+
+<!-- ===== 滚动时：Logo / 菜单 / 语言键向两侧折叠收起，停手后带回弹展开 ===== -->
+<style>
+  /* ---- 容器层：折叠外移 + 挤压 + 轻微倾斜 + 虚化，四层动效叠加才不显生硬 ---- */
+  .brand, nav, .lang-fab{
+    will-change: translate, scale, rotate, opacity, filter;
+    transition:
+      translate .5s cubic-bezier(.62,.02,.3,1),
+      scale .5s cubic-bezier(.62,.02,.3,1),
+      rotate .5s cubic-bezier(.62,.02,.3,1),
+      opacity .3s ease-out,
+      filter .42s ease-out,
+      box-shadow .3s ease,
+      transform .3s;
+  }
+  .brand{transform-origin:left center;}
+  nav, .lang-fab{transform-origin:right center;}
+
+  body.ui-fold .brand{
+    translate: calc(-100% - 46px) 0;
+    scale: .8 .94;
+    rotate: -5deg;
+    opacity: 0;
+    filter: blur(6px);
+    box-shadow:0 0 0 rgba(0,0,0,0);
+    pointer-events: none;
+  }
+  body.ui-fold nav{
+    translate: calc(100% + 46px) 0;
+    scale: .86 .96;
+    rotate: 3deg;
+    opacity: 0;
+    filter: blur(5px);
+    pointer-events: none;
+  }
+  body.ui-fold .lang-fab{
+    translate: calc(100% + 46px) 0;
+    scale: .72;
+    rotate: 9deg;
+    opacity: 0;
+    filter: blur(4px);
+    pointer-events: none;
+  }
+
+  /* ---- 回位：带过冲的回弹曲线，像被按回去又弹回原位 ---- */
+  body:not(.ui-fold) .brand,
+  body:not(.ui-fold) nav,
+  body:not(.ui-fold) .lang-fab{
+    transition:
+      translate .68s cubic-bezier(.19,1.28,.36,1),
+      scale .68s cubic-bezier(.19,1.28,.36,1),
+      rotate .68s cubic-bezier(.19,1.28,.36,1),
+      opacity .42s ease,
+      filter .5s ease,
+      box-shadow .4s ease,
+      transform .3s;
+  }
+
+  /* ---- 菜单逐项波浪：逐个向右缩掉，回来时逆向逐项归位 ---- */
+  nav a{
+    transition:
+      translate .3s cubic-bezier(.4,0,.6,1),
+      opacity .26s linear,
+      color .3s;
+  }
+  body.ui-fold nav a{
+    translate: 18px 0;
+    opacity: 0;
+  }
+  body.ui-fold nav a:nth-child(1){transition-delay:0s}
+  body.ui-fold nav a:nth-child(2){transition-delay:.025s}
+  body.ui-fold nav a:nth-child(3){transition-delay:.05s}
+  body.ui-fold nav a:nth-child(4){transition-delay:.075s}
+  body.ui-fold nav a:nth-child(5){transition-delay:.1s}
+  body.ui-fold nav a:nth-child(6){transition-delay:.125s}
+  body.ui-fold nav a:nth-child(7){transition-delay:.15s}
+  body.ui-fold nav a:nth-child(8){transition-delay:.175s}
+
+  body:not(.ui-fold) nav a:nth-child(1){transition-delay:.18s}
+  body:not(.ui-fold) nav a:nth-child(2){transition-delay:.155s}
+  body:not(.ui-fold) nav a:nth-child(3){transition-delay:.13s}
+  body:not(.ui-fold) nav a:nth-child(4){transition-delay:.105s}
+  body:not(.ui-fold) nav a:nth-child(5){transition-delay:.08s}
+  body:not(.ui-fold) nav a:nth-child(6){transition-delay:.055s}
+  body:not(.ui-fold) nav a:nth-child(7){transition-delay:.03s}
+  body:not(.ui-fold) nav a:nth-child(8){transition-delay:.01s}
+
+  /* ---- Logo 图形自身再转一点，像纸片被卷走 ---- */
+  .brand img{
+    transition: rotate .5s cubic-bezier(.19,1.28,.36,1), scale .5s cubic-bezier(.19,1.28,.36,1);
+  }
+  body.ui-fold .brand img{rotate:-15deg; scale:.86;}
+
+
+  /* ---- 菜单排版：字号取整数档，间距按字号收紧，小字加大字距，避免发虚与松散 ---- */
+  @media (max-width:590px){
+    nav{font-size:13px; letter-spacing:.02em; gap:1em; padding:.64em 1.1em;}
+  }
+  @media (max-width:520px){
+    nav{font-size:12px; letter-spacing:.02em; gap:1em; padding:.64em 1.1em;}
+  }
+  @media (max-width:489px){
+    nav{font-size:11px; letter-spacing:.025em; gap:1em; padding:.64em 1.1em;}
+  }
+  @media (max-width:458px){
+    nav{font-size:10px; letter-spacing:.03em; gap:1em; padding:.64em 1.1em;}
+  }
+  /* 极窄屏换行时，两行居中而不是右对齐，避免左边缘参差 */
+  nav{justify-content:center;}
+  nav a{letter-spacing:inherit; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;}
+  @media (prefers-reduced-motion:reduce){
+    .brand, nav, .lang-fab, nav a, .brand img{
+      transition-duration:.01s !important;
+      transition-delay:0s !important;
+    }
+    body.ui-fold .brand, body.ui-fold nav, body.ui-fold .lang-fab{
+      scale:none; rotate:none; filter:none;
+    }
+  }
+</style>
+<script>
+(function(){
+  "use strict";
+  var body = document.body;
+  var timer = null;
+  var lastY = window.scrollY || window.pageYOffset || 0;
+  var MOVE_TH = 6;       /* 位移阈值，避免亚像素抖动误触 */
+  var IDLE_MS = 200;     /* 停手后多久展开 */
+
+  function fold(){ if(!body.classList.contains('ui-fold')) body.classList.add('ui-fold'); }
+
+  function unfold(delay){
+    clearTimeout(timer);
+    timer = setTimeout(function(){ body.classList.remove('ui-fold'); }, delay === undefined ? IDLE_MS : delay);
+  }
+
+  /* 手势一开始就先把它们收走，别等滚动帧；轻点不触发 */
+  window.addEventListener('touchmove', function(){ fold(); unfold(IDLE_MS); }, {passive:true});
+  window.addEventListener('touchend', function(){ unfold(140); }, {passive:true});
+  window.addEventListener('touchcancel', function(){ unfold(140); }, {passive:true});
+
+  window.addEventListener('wheel', function(){ fold(); unfold(190); }, {passive:true});
+
+  window.addEventListener('scroll', function(){
+    var y = window.scrollY || window.pageYOffset || 0;
+    if(Math.abs(y - lastY) > MOVE_TH){ lastY = y; fold(); }
+    unfold(IDLE_MS);
+  }, {passive:true});
+
+  if('onscrollend' in window){
+    window.addEventListener('scrollend', function(){ body.classList.remove('ui-fold'); }, {passive:true});
+  }
+
+  window.addEventListener('hashchange', function(){ body.classList.remove('ui-fold'); });
+  window.addEventListener('pageshow', function(){ body.classList.remove('ui-fold'); });
+})();
+</script>
 </body>
 </html>
