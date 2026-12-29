@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMIC 智讯 · 选择语言 | AMIC ZhiXun · Select Language</title>
+<style>
+  :root{--bg:#0d0d0d;--fg:#f2f2f2;--muted:#9a9a9a;--accent:#cfa15a;--line:#262626;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:radial-gradient(120% 120% at 50% 18%,#161616 0%,#0a0a0a 60%,#000 100%);color:var(--fg);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;min-height:100vh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;}
+  .halo{position:fixed;top:50%;left:50%;width:min(120vmin,900px);height:min(120vmin,900px);transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(207,161,90,.12),transparent 40%,transparent 60%,rgba(207,161,90,.12),transparent);animation:spin 26s linear infinite;pointer-events:none;filter:blur(4px);}
+  .top{position:relative;z-index:2;animation:dropIn .9s .05s both cubic-bezier(.22,.61,.36,1);}
+  .top .mark{font-size:14px;letter-spacing:6px;color:var(--accent);text-transform:uppercase;}
+  .top h1{font-size:clamp(20px,4.2vw,32px);letter-spacing:2px;margin:6px 0 2px;}
+  .top .cap{color:var(--muted);font-size:13px;letter-spacing:2px;}
+  .disc-wrap{position:relative;z-index:2;margin-top:44px;animation:discIn 1s .25s both cubic-bezier(.22,.61,.36,1);}
+  .ring{position:absolute;inset:-14px;border-radius:50%;border:1px dashed rgba(207,161,90,.4);animation:spin 20s linear infinite;}
+  .ring::before{content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent);}
+  .disc{position:relative;width:min(80vw,420px);height:min(80vw,420px);border-radius:50%;overflow:hidden;background:radial-gradient(120% 120% at 50% 0%,#1c1c1c,#0d0d0d 70%);box-shadow:0 24px 70px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06),inset 0 0 60px rgba(207,161,90,.08);}
+  .disc::before{content:"";position:absolute;top:6%;bottom:6%;left:50%;width:1px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,rgba(207,161,90,.55),transparent);z-index:3;pointer-events:none;}
+  .half{position:absolute;inset:0;text-decoration:none;color:var(--muted);cursor:pointer;transition:background .45s;}
+  .half .cell{position:absolute;top:0;height:100%;width:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:transform .45s;}
+  .half .txt{font-size:clamp(26px,6.5vw,38px);font-weight:700;letter-spacing:2px;}
+  .half .en{font-size:12px;letter-spacing:3px;text-transform:uppercase;opacity:.7;}
+  .half-zh{clip-path:inset(0 50% 0 0);background:linear-gradient(90deg,rgba(207,161,90,0),rgba(207,161,90,.05));}
+  .half-en{clip-path:inset(0 0 0 50%);background:linear-gradient(270deg,rgba(207,161,90,0),rgba(207,161,90,.05));}
+  .half-zh .cell{right:50%;transform-origin:right;}
+  .half-en .cell{left:50%;transform-origin:left;}
+  .half-zh:hover{background:rgba(207,161,90,.16);color:#fff;}
+  .half-en:hover{background:rgba(207,161,90,.16);color:#fff;}
+  .half-zh:hover .cell{transform:scale(1.06);}
+  .half-en:hover .cell{transform:scale(1.06);}
+  .hint{position:relative;z-index:2;margin-top:40px;color:var(--muted);font-size:13px;letter-spacing:1px;animation:fadeUp .8s .7s both ease-out;}
+  .foot{position:relative;z-index:2;margin-top:14px;color:#5a5a5a;font-size:12px;letter-spacing:1px;animation:fadeUp .8s .85s both ease-out;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @keyframes discIn{from{opacity:0;transform:scale(.6) rotate(-25deg);}to{opacity:1;transform:scale(1) rotate(0);}}
+  @keyframes dropIn{from{opacity:0;transform:translateY(-22px);}to{opacity:1;transform:none;}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;}}
+</style>
+<script>
+(function(){
+  try{
+    var q=location.search||'', h=location.hash||'', root=document.documentElement;
+    var force=/([?&])intro=1/.test(q)||h.indexOf('intro=1')>-1;
+    if(force) root.className += ' ai-force';
+    if(/([?&])intro=0/.test(q)){ root.className += ' ai-skip'; return; }
+    if(!force && window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches){
+      root.className += ' ai-skip'; return;
+    }
+    var t=0;
+    try{ t=+(localStorage.getItem('amicIntroAt')||0)||+(sessionStorage.getItem('amicIntroAt')||0)||0; }catch(e){ t=0; }
+    var now=(new Date()).getTime();
+    if(!force && t>0 && t<=now && (now-t)<600000) root.className += ' ai-skip';
+  }catch(e){}
+})();
+</script>
+<style>
+  /* ===== 开场动画 2.0s：默认就播（不依赖脚本），播完自己退场；判定不该播时由 ai-skip 直接隐藏 ===== */
+  .amic-intro{
+    position:fixed; top:0; right:0; bottom:0; left:0; inset:0;
+    z-index:9999; background:#000; overflow:hidden;
+    display:-webkit-box; display:-webkit-flex; display:flex;
+    -webkit-box-align:center; -webkit-align-items:center; align-items:center;
+    -webkit-box-pack:center; -webkit-justify-content:center; justify-content:center;
+    contain:paint;
+    -webkit-transform:translateZ(0); transform:translateZ(0);
+    will-change:transform;
+    touch-action:none; -webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none; -moz-user-select:none; user-select:none;
+    cursor:pointer;
+    -webkit-animation:ai-lift .48s cubic-bezier(.76,0,.24,1) 1.52s forwards;
+    animation:ai-lift .48s cubic-bezier(.76,0,.24,1) 1.52s forwards;
+  }
+  html.ai-skip .amic-intro{display:none !important;}
+  html.ai-lock, html.ai-lock body{overflow:hidden !important;}
+
+  .amic-intro::after{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:2px;
+    background:linear-gradient(90deg,transparent,rgba(207,161,90,.9),transparent);
+    opacity:0; animation:ai-edge .62s ease 1.08s forwards;
+  }
+  .ai-hint{
+    position:absolute; left:0; right:0; bottom:20px;
+    bottom:calc(20px + env(safe-area-inset-bottom,0px));
+    padding:0 16px; text-align:center;
+    font-size:11px; letter-spacing:.2em; color:rgba(242,242,242,.28);
+    animation:ai-hint .5s ease .32s both;
+  }
+  .ai-logo{width:84vw; max-width:700px; height:auto; overflow:visible; -webkit-transform:translateZ(0); transform:translateZ(0);}
+
+  .ai-fill use{
+    fill:#fff; stroke:none; opacity:0;
+    -webkit-filter:drop-shadow(0 0 10px rgba(255,255,255,.30));
+    filter:drop-shadow(0 0 10px rgba(255,255,255,.30));
+    animation:ai-fill .48s cubic-bezier(.22,.61,.36,1) 1.03s forwards;
+  }
+
+  .ai-gold, .ai-white{
+    fill:none; stroke-linecap:round; stroke-linejoin:round;
+    stroke-dasharray:var(--len,0);
+  }
+  .ai-gold{
+    stroke:#cfa15a; stroke-dashoffset:var(--len,0);
+    animation:ai-drawGold .78s cubic-bezier(.5,0,.3,1) .05s both,
+              ai-beamFade .32s ease 1.06s forwards;
+  }
+  .ai-white{
+    stroke:#dff6ff; stroke-dashoffset:calc(var(--len,0) * -1);
+    animation:ai-drawWhite .78s cubic-bezier(.5,0,.3,1) .1s both,
+              ai-beamFade .32s ease 1.06s forwards;
+  }
+  .ai-gold .ai-halo{stroke-width:21; opacity:.07;}
+  .ai-gold .ai-mid{stroke-width:12; opacity:.15;}
+  .ai-gold .ai-core{stroke-width:4.4; opacity:1;}
+  .ai-white .ai-halo{stroke-width:5.2; opacity:.18;}
+  .ai-white .ai-core{stroke-width:1.6; opacity:1;}
+
+  @keyframes ai-drawGold{from{stroke-dashoffset:var(--len,0);} to{stroke-dashoffset:0;}}
+  @keyframes ai-drawWhite{from{stroke-dashoffset:calc(var(--len,0) * -1);} to{stroke-dashoffset:0;}}
+  @keyframes ai-beamFade{to{opacity:0;}}
+  @keyframes ai-fill{0%{opacity:0;} 55%{opacity:1;} 100%{opacity:1;}}
+  @keyframes ai-hint{0%{opacity:0;} 100%{opacity:1;}}
+  @keyframes ai-edge{0%{opacity:0;} 25%{opacity:1;} 100%{opacity:.35;}}
+  @keyframes ai-lift{to{transform:translateY(-101%) translateZ(0); visibility:hidden;}}
+
+  .ai-lite .ai-gold .ai-mid, .ai-lite .ai-white .ai-halo{display:none;}
+  .ai-lite .ai-gold .ai-halo{opacity:.06;}
+  .ai-lite .ai-gold .ai-core{stroke-width:4;}
+  .ai-lite .ai-fill use{-webkit-filter:none; filter:none;}
+
+  /* 系统开了“减少动态效果”就别播（?intro=1 可强制） */
+  @media (prefers-reduced-motion:reduce){
+    html:not(.ai-force) .amic-intro{display:none !important;}
+  }
+</style>
+<style>
+  html.ai-force .amic-intro{
+    -webkit-animation:ai-lift .48s cubic-bezier(.76,0,.24,1) 1.52s forwards !important;
+    animation:ai-lift .48s cubic-bezier(.76,0,.24,1) 1.52s forwards !important;
+  }
+</style>
+</head>
+<body><div class="amic-intro" id="amicIntro" aria-hidden="true">
+  <svg class="ai-logo" viewBox="100 293 1081 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AMIC 智讯">
+    <defs>
+      <path id="aiShape" d="M219,306 196,306 191,316 192,319 189,320 189,325 187,325 188,328 187,329 186,327 175,351 170,359 164,372 165,375 162,376 162,381 160,384 159,383 160,386 157,387 154,393 155,397 153,400 152,398 152,403 149,403 142,418 142,424 139,424 140,428 139,429 138,427 132,439 132,445 130,448 129,446 120,464 121,467 119,467 100,507 101,509 253,508 245,487 236,470 162,469 226,332 228,323 222,310 221,311 219,309 221,308ZM207,407 187,452 227,453 227,447 221,434 219,434 220,432 218,431 219,429 217,424 215,424 215,421 213,421 214,419 211,415 212,413ZM235,346 225,367 226,370 224,370 217,386 272,508 325,509 328,507 329,390 374,433 377,432 418,390 420,397 420,508 456,508 456,299 454,299 374,380 369,375 368,376 366,374 367,373 365,373 363,371 364,370 362,370 360,368 361,367 334,340 333,341 330,338 331,337 330,338 328,336 329,335 306,312 305,313 299,305 304,310 303,312 292,299 293,300 291,303 290,299 290,436 288,455 286,454 286,449 282,441 280,440 281,439 256,384 254,381 252,381 252,376 251,377 248,373 248,368 247,369 247,366 245,366 246,363 243,357 241,357 242,355 238,350 239,348 238,346 237,348ZM291,327 291,344ZM291,303 291,320ZM473,306 472,508 508,509 510,508 509,306ZM474,306 475,479 473,506 472,307ZM612,306 588,312 574,319 558,331 546,345 539,356 540,359 537,360 537,366 536,367 535,365 536,368 534,368 534,374 533,375 532,373 533,377 531,377 532,381 530,381 527,398 528,428 533,447 540,462 552,479 569,494 588,504 601,508 616,510 641,509 657,505 672,498 684,490 693,482 702,471 709,458 709,454 675,439 676,440 674,442 673,441 674,443 672,443 665,454 647,467 626,472 613,471 600,467 589,461 575,448 575,445 572,444 572,440 569,439 569,434 566,427 564,415 564,400 568,384 577,368 587,358 600,350 613,346 633,345 647,348 662,358 670,367 674,375 702,362 708,357 693,335 683,325 673,318 661,312 643,307ZM769,293 756,325 757,329 756,330 755,328 751,341 779,341 786,330 796,330 795,347 793,349 753,349 756,349 755,365 753,366 753,370 783,372 773,383 753,396 751,400 762,414 768,414 788,406 812,386 840,412 849,405 857,396 834,372 857,370 857,349 828,348 826,346 828,333 830,331 854,330 854,306 796,306 794,304 797,293ZM773,415 773,509 940,509 940,416ZM774,415 774,424ZM810,440 903,439 904,484 810,485 809,477 810,474 813,472 897,472 897,451 810,451ZM865,303 864,402 951,402 952,304ZM865,303 865,395ZM898,329 918,330 919,359 917,378 897,377ZM971,358 970,360 969,359 969,388 992,390 992,478 983,486 996,504 1003,511 1047,482 1052,477 1052,474 1044,449 1029,457 1027,456 1027,358ZM981,296 980,300 1005,346 1023,340 1034,334 1030,329 1030,326 1028,326 1029,324 1027,323 1028,322 1026,321 1026,318 1023,315 1023,311 1017,304 1018,303 1014,297 983,295ZM993,455 993,464ZM993,434 993,445ZM993,391 993,400ZM1064,342 1063,387 1061,389 1060,388 1039,390 1039,418 1061,419 1063,421 1063,509 1071,511 1098,510 1098,420 1119,418 1119,391 1118,389 1101,389 1098,387 1098,342ZM1045,301 1045,331 1111,331 1122,332 1125,335 1127,488 1132,499 1144,509 1151,511 1169,509 1175,505 1179,498 1181,488 1181,469 1163,467 1162,301ZM1046,301 1046,312ZM1064,463 1064,509ZM1064,419 1064,432ZM1064,367 1064,382ZM1064,351 1064,360Z"/>
+    </defs>
+    <g class="ai-fill"><use href="#aiShape" fill-rule="evenodd"/></g>
+    <g class="ai-gold">
+      <use class="ai-halo" href="#aiShape"/>
+      <use class="ai-mid" href="#aiShape"/>
+      <use class="ai-core" href="#aiShape"/>
+    </g>
+    <g class="ai-white">
+      <use class="ai-halo" href="#aiShape"/>
+      <use class="ai-core" href="#aiShape"/>
+    </g>
+  </svg>
+  <div class="ai-hint">轻触跳过 · SKIP</div>
+</div>
+<script>
+(function(){
+  var ov=document.getElementById('amicIntro');
+  if(!ov) return;
+  var root=document.documentElement;
+  if(root.className.indexOf('ai-skip')>-1){ if(ov.parentNode) ov.parentNode.removeChild(ov); return; }
+
+  function each(list,fn){ for(var k=0;k<list.length;k++) fn(list[k]); }
+  var golds=ov.querySelectorAll('.ai-gold use');
+  var whites=ov.querySelectorAll('.ai-white use');
+  var beams=ov.querySelectorAll('.ai-gold use, .ai-white use');
+  var L=0;
+  try{ L=ov.querySelector('#aiShape').getTotalLength(); }catch(e){ L=0; }
+
+  function hardFallback(){
+    if(golds.length && golds[0].animate){
+      each(golds,function(u){
+        u.style.strokeDasharray=L; u.style.strokeDashoffset=L;
+        u.animate([{strokeDashoffset:L},{strokeDashoffset:0}],
+          {duration:780,delay:50,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'});
+      });
+      each(whites,function(u){
+        u.style.strokeDasharray=L; u.style.strokeDashoffset=-L;
+        u.animate([{strokeDashoffset:-L},{strokeDashoffset:0}],
+          {duration:780,delay:100,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'});
+      });
+    }else{
+      each(beams,function(u){ u.style.strokeDasharray='none'; u.style.strokeDashoffset=0; });
+    }
+  }
+
+  if(L>0){
+    each(ov.querySelectorAll('.ai-gold, .ai-white'), function(g){
+      g.style.setProperty('--len', L.toFixed(2));
+    });
+    setTimeout(function(){
+      var bad=false;
+      try{
+        var da=window.getComputedStyle(beams[0]).strokeDasharray;
+        if(!da || da==='none' || !(parseFloat(da)>L*0.5)) bad=true;
+      }catch(e){ bad=true; }
+      if(bad) hardFallback();
+    }, 120);
+  }else{
+    each(beams,function(u){ u.style.strokeDasharray='none'; u.style.strokeDashoffset=0; });
+  }
+
+  root.className += ' ai-lock';
+
+  var done=false;
+  function finish(){
+    if(done) return; done=true;
+    root.className=root.className.replace(/\s*ai-lock/g,'');
+    var ts=String((new Date()).getTime());
+    try{ localStorage.setItem('amicIntroAt',ts); }catch(e){}
+    try{ sessionStorage.setItem('amicIntroAt',ts); }catch(e){}
+    if(ov.parentNode) ov.parentNode.removeChild(ov);
+  }
+  ov.addEventListener('animationend', function(e){
+    if(e.target===ov && e.animationName==='ai-lift') finish();
+  });
+  setTimeout(finish, 2500);
+
+  function skip(){
+    if(done) return;
+    var f=ov.querySelector('.ai-fill use');
+    if(f) f.style.animation='ai-fill .16s ease forwards';
+    each(ov.querySelectorAll('.ai-gold,.ai-white'), function(g){ g.style.animation='none'; g.style.opacity='0'; });
+    ov.style.animation='ai-lift .26s ease forwards';
+    ov.style.pointerEvents='none';
+  }
+  ov.addEventListener('click', skip);
+  document.addEventListener('keydown', function(e){ if(e && e.key==='Escape') skip(); });
+})();
+</script>
+  <div class="halo"></div>
+  <div class="top">
+    <div class="mark">AMIC ZhiXun</div>
+    <h1>选择语言 · Select Language</h1>
+    <div class="cap">请选择您想访问的语言版本</div>
+  </div>
+  <div class="disc-wrap">
+    <div class="ring"></div>
+    <div class="disc">
+      <a class="half half-zh" href="zh.html"><span class="cell"><span class="txt">中文</span><span class="en">Chinese</span></span></a>
+      <a class="half half-en" href="en.html"><span class="cell"><span class="txt">English</span><span class="en">英文</span></span></a>
+    </div>
+  </div>
+  <div class="hint">点击圆盘对应的半侧进入 / Tap a side to continue</div>
+  <div class="foot">&copy; 2026 AMIC 智讯 · AMIC ZhiXun</div>
+</body>
+</html>
