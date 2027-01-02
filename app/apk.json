@@ -1,7 +1,8 @@
 {
-  "versionCode": 7,
-  "versionName": "1.3",
+  "versionCode": 15,
+  "versionName": "1.3.8",
   "apk": "app.apk",
-  "size": 320472,
-  "sha256": "c011274a4d397a9278a39e6fb1a635c0717f4c5fcccdb1233e8604ec09513438"
+  "size": 328664,
+  "sha256": "710784671b4dcee2a24579b265dd763a9a51f7742058c18a1674443e8d6881c2",
+  "note": "更新提示换成 AMIC 玻璃卡片：金色进度、更顺的进场动画。"
 }
